@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Connexion à votre espace professionnel WA-RELANCE.">
+  <title>Connexion | WA-RELANCE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 20px; display: grid; place-items: center; font-family: Arial, sans-serif; background: #f3f7f3; color: #20332a; }
+    .panel { width: 100%; max-width: 430px; padding: 34px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    h1 { margin: 0; color: #176b3a; text-align: center; font-size: 28px; }
+    .orange { color: #f28c28; }
+    .intro, footer { text-align: center; color: #66736b; }
+    label { display: block; margin: 18px 0 7px; font-weight: 600; font-size: 14px; }
+    input { width: 100%; padding: 13px; border: 1px solid #d7dfd9; border-radius: 8px; font-size: 16px; }
+    input:focus { outline: 2px solid #9ac8aa; border-color: #176b3a; }
+    button { width: 100%; padding: 14px; margin-top: 22px; background: #176b3a; color: #fff; border: 0; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #message { min-height: 20px; font-size: 14px; line-height: 1.5; }
+    .links { text-align: center; line-height: 1.8; font-size: 14px; }
+    .forgot { display:block; text-align:right; margin-top:9px; font-size:14px; }
+    a { color: #176b3a; }
+    footer { margin-top: 24px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>WA-RELANCE</h1>
+    <p class="intro">Connectez-vous à votre espace professionnel.</p>
+    <form id="loginForm">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="Votre adresse e-mail">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe">
+      <a class="forgot" href="#" id="forgotLink">Mot de passe oublié ?</a>
+      <button id="loginButton" type="submit">Se connecter</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="links">Vous n'avez pas encore de compte ? <a href="inscription.html">Créer un compte</a></div>
+    <footer>© 2026 KONE MULTI-SERVICE</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+    const forgotLink = document.getElementById("forgotLink");
+
+    forgotLink.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        message.style.color = "#b42318";
+        message.textContent = "Saisissez d’abord votre adresse e-mail.";
+        document.getElementById("email").focus();
+        return;
+      }
+      forgotLink.style.pointerEvents = "none";
+      message.style.color = "#176b3a";
+      message.textContent = "Envoi du lien de réinitialisation…";
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/reinitialiser.html"
+        });
+        if (error) throw error;
+        message.textContent = "Si cette adresse correspond à un compte, un e-mail de réinitialisation va être envoyé. Vérifiez aussi les courriers indésirables.";
+      } catch (error) {
+        message.style.color = "#b42318";
+        message.textContent = "Envoi impossible : " + (error.message || "veuillez réessayer.");
+      } finally {
+        forgotLink.style.pointerEvents = "auto";
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.style.color = "#176b3a";
+      message.textContent = "Connexion en cours…";
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value
+        });
+        if (error) throw error;
+        window.location.replace("index.html");
+      } catch (error) {
+        message.style.color = "#b42318";
+        message.textContent = "Connexion impossible : " + (error.message || "une erreur est survenue.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

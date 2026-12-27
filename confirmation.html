@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation | WA-RELANCE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 20px; display: grid; place-items: center; font-family: Arial, sans-serif; background: #f5f7f2; }
+    .panel { width: 100%; max-width: 440px; padding: 35px; border-radius: 14px; background: white; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+    h1 { color: #176b3a; }
+    p { color: #444; line-height: 1.6; }
+    a { display: inline-block; margin-top: 15px; padding: 12px 22px; border-radius: 8px; background: #f97316; color: white; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>WA-RELANCE</h1>
+    <p id="status" role="status" aria-live="polite">Vérification de votre confirmation e-mail…</p>
+    <a id="loginLink" href="connexion.html">Aller à la connexion</a>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    (async () => {
+      const status = document.getElementById("status");
+      const loginLink = document.getElementById("loginLink");
+      try {
+        // Supabase traite le code de confirmation présent dans l'URL à l'initialisation.
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data.session) {
+          status.textContent = "Votre adresse e-mail est confirmée. Votre compte est prêt.";
+          loginLink.textContent = "Ouvrir mon espace";
+          loginLink.href = "index.html";
+        } else {
+          status.textContent = "Le lien a été traité. Vous pouvez maintenant essayer de vous connecter. Si le lien a expiré, demandez une nouvelle confirmation.";
+        }
+      } catch (error) {
+        status.textContent = "La vérification n'a pas abouti : " + (error.message || "veuillez réessayer.");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Créez votre espace professionnel WA-RELANCE.">
+  <title>Inscription | WA-RELANCE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 20px; display: grid; place-items: center; font-family: Arial, sans-serif; background: #f3f7f3; color: #20332a; }
+    .panel { width: 100%; max-width: 460px; padding: 34px; background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    h1 { margin: 0; color: #176b3a; text-align: center; font-size: 28px; }
+    .intro, footer { text-align: center; color: #66736b; }
+    label { display: block; margin: 17px 0 7px; font-weight: 600; font-size: 14px; }
+    input { width: 100%; padding: 13px; border: 1px solid #d7dfd9; border-radius: 8px; font-size: 16px; }
+    input:focus { outline: 2px solid #9ac8aa; border-color: #176b3a; }
+    button { width: 100%; padding: 14px; margin-top: 22px; border: 0; border-radius: 8px; background: #176b3a; color: #fff; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #message { min-height: 20px; font-size: 14px; line-height: 1.5; }
+    .links { text-align: center; font-size: 14px; }
+    a { color: #176b3a; }
+    footer { margin-top: 24px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>WA-RELANCE</h1>
+    <p class="intro">Créez votre espace professionnel.</p>
+    <form id="signupForm">
+      <label for="name">Nom complet</label>
+      <input id="name" type="text" autocomplete="name" required maxlength="120" placeholder="Votre nom complet">
+      <label for="business">Nom de votre entreprise ou activité</label>
+      <input id="business" type="text" autocomplete="organization" required maxlength="120" placeholder="Nom de votre entreprise ou activité">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="Votre adresse e-mail">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="new-password" minlength="6" required placeholder="6 caractères minimum">
+      <button id="signupButton" type="submit">Créer mon compte</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="links">Vous avez déjà un compte ? <a href="connexion.html">Se connecter</a></div>
+    <footer>© 2026 KONE MULTI-SERVICE</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const form = document.getElementById("signupForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("signupButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.style.color = "#176b3a";
+      message.textContent = "Création du compte en cours…";
+      const fullName = document.getElementById("name").value.trim();
+      const businessName = document.getElementById("business").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        // L'adresse est calculée depuis le domaine réellement utilisé, sans localhost.
+        const confirmationUrl = new URL("confirmation.html", window.location.href).href;
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: confirmationUrl,
+            data: {
+              full_name: fullName,
+              business_name: businessName,
+              store_name: businessName
+            }
+          }
+        });
+        if (error) throw error;
+        if (data.session) {
+          message.textContent = "Votre compte est créé. Ouverture de votre espace…";
+          window.location.replace("index.html");
+          return;
+        }
+        message.textContent = "Inscription enregistrée. Consultez votre boîte e-mail et cliquez sur le lien de confirmation.";
+        form.reset();
+      } catch (error) {
+        message.style.color = "#b42318";
+        message.textContent = "Inscription impossible : " + (error.message || "une erreur est survenue.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

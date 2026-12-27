@@ -1,0 +1,36 @@
+WA-RELANCE — PACK COMPLET À DÉPLOYER
+
+Contenu à téléverser ensemble dans Cloudflare :
+- index.html : tableau de bord UE&NAYLA, protégé par la session
+- connexion.html : connexion et lien « Mot de passe oublié »
+- inscription.html : création de compte
+- confirmation.html : retour après confirmation de l’adresse e-mail
+- reinitialiser.html : choix du nouveau mot de passe
+- supabase.js : configuration du projet Supabase
+
+PROJET SUPABASE CONFIGURÉ
+URL : https://hzqektzuuxftfxlwdbrj.supabase.co
+La clé utilisée dans supabase.js est la clé publique publishable.
+Ne jamais ajouter une clé Secret ou service_role dans les fichiers du site.
+
+CONFIGURATION SUPABASE À FAIRE
+Dans Authentication > URL Configuration :
+Site URL :
+https://wa-relance.mkmultiservice24.workers.dev
+
+Redirect URLs (ajouter les trois adresses) :
+https://wa-relance.mkmultiservice24.workers.dev/**
+https://wa-relance.mkmultiservice24.workers.dev/confirmation.html
+https://wa-relance.mkmultiservice24.workers.dev/reinitialiser.html
+
+DÉPLOIEMENT
+1. Décompresser cette archive sur l’ordinateur.
+2. Téléverser ensemble les six fichiers du dossier à la racine du Worker wa-relance.
+3. Déployer une seule fois après avoir vérifié que les six fichiers sont présents.
+4. Tester d’abord l’ouverture de la page de connexion, puis l’inscription et la récupération du mot de passe.
+
+IMPORTANT
+- Ne pas supprimer le projet Supabase ni les utilisateurs existants.
+- Ne jamais communiquer un mot de passe, une clé secrète ou un jeton de session.
+- Le tableau de bord conserve actuellement la présentation UE&NAYLA.
+- Les modules métier clients, commandes, paiements, relances WhatsApp et statistiques sont encore à développer : les compteurs affichés sont des valeurs de démonstration.
